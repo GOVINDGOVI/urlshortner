@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Results</title>
+</head>
+<body>
+
+<h2>Search Results</h2>
+
+<form method="get" action="{% url 'search_url' %}">
+    <input type="text" name="q" placeholder="Search title..." value="{{ request.GET.q }}">
+    <button type="submit">Search</button>
+</form>
+
+<hr>
+
+{% if results %}
+    <ul>
+        {% for url in results %}
+            <li>
+                <strong>{{ url.title }}</strong> <br>
+                Original: {{ url.original_url }} <br>
+                Short: <a href="/{{ url.short_code }}/">{{ url.short_code }}</a> <br>
+                Added: {{ url.created_at|date:"d M Y, h:i A" }} <br>
+
+                <a href="{% url 'update_url' url.id %}">Edit</a> |
+                <a href="{% ur

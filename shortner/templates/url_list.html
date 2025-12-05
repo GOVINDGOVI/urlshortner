@@ -1,0 +1,46 @@
+{% extends 'layout/app-layout.html' %}
+{% block content %}
+  <h2>Your URLs</h2>
+
+  <form method="get" action="">
+    <input type="text" name="q" placeholder="Search title or URL" value="{{ q }}">
+    <button type="submit">Search</button>
+  </form>
+
+  <ul>
+    {% for url in page_obj %}
+      <li>
+        <strong>{{ url.title }}</strong><br>
+        Original: <a href="{{ url.original_url }}" target="_blank">{{ url.original_url }}</a><br>
+        Short: <a href="{% url 'redirect_short' url.short_code %}" target="_blank">{{ request.scheme }}://{{ request.get_host }}{% url 'redirect_short' url.short_code %}</a><br>
+        Added: {{ url.created_at }} | Clicks: {{ url.clicks }}
+        <div>
+          <a href="{% url 'update_url' url.pk %}">Edit</a> |
+          <a href="{% url 'delete_url' url.pk %}">Delete</a>
+        </div>
+      </li>
+    {% empty %}
+      <li>No URLs found</li>
+    {% endfor %}
+  </ul>
+
+  <nav aria-label="Page navigation example">
+    {% if page_obj.has_previous %}
+      <a href="?page=1{% if q %}&q={{ q }}{% endif %}" class="page-link">&laquo; first</a>
+      <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}" class="page-link">&laquo; previous</a>
+    {% endif %}
+
+    {% for page_number in page_obj.paginator.get_elided_page_range %}
+      {% if page_obj.number == page_number %}
+        <span class="page-link">{{ page_number }}</span>
+      {% else %}
+        <a href="?page={{ page_number }}{% if q %}&q={{ q }}{% endif %}" class="page-link">{{ page_number }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}" class="page-link">next &raquo;</a>
+      <a href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q }}{% endif %}" class="page-link">last &raquo;</a>
+    {% endif %}
+  </nav>
+{% endblock %}
